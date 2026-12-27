@@ -2,12 +2,11 @@ package com.cgvsu.rasterization;
 
 import javafx.geometry.Point2D;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.image.PixelWriter;
-import javafx.scene.paint.Color;
 
 import java.util.List;
 
 public class Rasterization {
+    private static final int STEPS_PER_INTERVAL = 200;
 
     // Параметр каждой исходной точки равен её индексу: t_i = i.
     public static Point2D pointAt(List<Point2D> points, double t) {
@@ -34,16 +33,22 @@ public class Rasterization {
         return new Point2D(x, y);
     }
 
-    public static void drawRectangle(
-            final GraphicsContext graphicsContext,
-            final int x, final int y,
-            final int width, final int height,
-            final Color color)
-    {
-        final PixelWriter pixelWriter = graphicsContext.getPixelWriter();
+    public static void drawCurve(GraphicsContext graphics, List<Point2D> points) {
+        if (points.size() < 2) {
+            return;
+        }
 
-        for (int row = y; row < y + height; ++row)
-            for (int col = x; col < x + width; ++col)
-                pixelWriter.setColor(col, row, color);
+        Point2D first = points.get(0);
+        graphics.beginPath();
+        graphics.moveTo(first.getX(), first.getY());
+
+        // Целый счётчик шага позволяет точно попадать в t = 1, 2, 3, ...
+        int steps = (points.size() - 1) * STEPS_PER_INTERVAL;
+        for (int step = 1; step <= steps; step++) {
+            double t = (double) step / STEPS_PER_INTERVAL;
+            Point2D current = pointAt(points, t);
+            graphics.lineTo(current.getX(), current.getY());
+        }
+        graphics.stroke();
     }
 }
